@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff1f4">
+<title>Project Glow Up</title>
+<style>
+:root{--pink:#e99aaa;--deep:#a95870;--cream:#fffaf5;--ink:#493b40;--muted:#8d7b82}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#fff1f4,#fffaf5 55%,#f8edf0);font-family:system-ui,-apple-system,sans-serif;color:var(--ink)}
+main{max-width:650px;margin:auto;padding:22px 16px 40px}
+header{padding:22px;border-radius:25px;background:linear-gradient(135deg,#f4c6d0,#fff0e9);box-shadow:0 8px 24px #bd87951c}
+.kicker{font-size:12px;letter-spacing:2px;color:var(--deep);font-weight:800}
+h1{font-size:28px;margin:7px 0 4px}p{margin:5px 0;color:var(--muted)}
+.date{font-size:13px}.card{background:#ffffffd9;border:1px solid #f2dfe4;border-radius:20px;padding:17px;margin-top:15px;box-shadow:0 5px 18px #bd879511}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h2{font-size:17px;margin:0 0 12px}.progress{height:10px;background:#f5e4e8;border-radius:20px;overflow:hidden;margin:12px 0 5px}.bar{height:100%;width:0;background:linear-gradient(90deg,#df8fa3,#edb5a6);border-radius:20px;transition:.2s}
+.small{font-size:12px;color:var(--muted)}
+.group{margin-top:17px}.group h3{font-size:13px;color:var(--deep);letter-spacing:.6px;margin:0 0 8px}
+.task{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid #f7ecef;font-size:14px}
+.task:last-child{border:0}.task input{accent-color:#d77f96;width:18px;height:18px;margin:1px 0 0}
+.task.done span{text-decoration:line-through;color:#ad9da3}
+button{border:0;border-radius:14px;padding:10px 13px;background:#f8e4e9;color:#914f64;font-weight:700}
+footer{text-align:center;font-size:12px;color:var(--muted);padding:20px 5px}
+</style>
+</head>
+<body><main>
+<header>
+ <div class="kicker">YOUR LITTLE SELF-CARE SPACE</div>
+ <h1>Project Glow Up 🌷</h1>
+ <p>Pelan-pelan, konsisten, dan tetap sayangi diri sendiri.</p>
+ <p class="date" id="today"></p>
+</header>
+<section class="card">
+ <div class="row"><h2>Progress hari ini</h2><strong id="percent">0%</strong></div>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <div class="row"><span class="small" id="count">0 kegiatan selesai</span><button onclick="resetDay()">Reset hari ini</button></div>
+</section>
+<section class="card">
+ <div class="row"><h2>Daily checklist</h2><span class="small">Senin–Jumat</span></div>
+ <div id="tasks"></div>
+</section>
+<section class="card">
+ <h2>Catatan kecil 💗</h2>
+ <p class="small">Sabtu dan Minggu: recovery, haircare sesuai kebutuhan, beres-beres, dan waktu santai. Jangan memaksakan olahraga saat lelah.</p>
+ <p class="small">Target tidur remaja: sekitar 8–10 jam setiap malam.</p>
+</section>
+<footer>Made for your everyday progress ✨</footer>
+</main>
+<script>
+const groups=[
+["05.40–07.00 · MORNING ROUTINE",["Bangun tidur dan minum air putih","Rapikan tempat tidur","Stretching ringan (jika cukup istirahat)","Mandi pagi","Facial wash","Moisturizer","Sunscreen SPF 50","Sarapan","Persiapan sekolah"]],
+["07.00–12.00 · SCHOOL TIME",["Berangkat sekolah","Fokus belajar dan mencatat materi","Minum air putih"]],
+["12.00–14.45 · PERSONAL TIME",["Makan siang","Istirahat","Mengerjakan tugas","Belajar Mandarin 15 menit","Persiapan kerja"]],
+["15.00–17.00 · WORK SESSION 1",["Kerja sesi pertama","Minum air putih"]],
+["17.00–19.00 · BREAK TIME",["Makan sore","Mandi dan istirahat","Persiapan kerja kedua"]],
+["19.00–21.00 · WORK SESSION 2",["Kerja sesi kedua","Pulang kerja"]],
+["21.00–21.40 · NIGHT ROUTINE",["Bersihkan diri","Facial wash","Moisturizer","Rapikan rambut","Siapkan keperluan besok","Bersiap tidur"]]
+];
+const key="glowup-"+new Date().toISOString().slice(0,10);
+let checked=JSON.parse(localStorage.getItem(key)||"[]");
+document.getElementById("today").textContent=new Date().toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+function render(){
+ const root=document.getElementById("tasks");root.innerHTML="";
+ let index=0,total=groups.reduce((a,g)=>a+g[1].length,0);
+ groups.forEach(group=>{
+  const section=document.createElement("div");section.className="group";
+  const h=document.createElement("h3");h.textContent=group[0];section.appendChild(h);
+  group[1].forEach(label=>{
+   const id=index++,row=document.createElement("label");row.className="task"+(checked.includes(id)?" done":"");
+   const input=document.createElement("input");input.type="checkbox";input.checked=checked.includes(id);
+   input.addEventListener("change",()=>{checked=input.checked?[...checked,id]:checked.filter(x=>x!==id);localStorage.setItem(key,JSON.stringify(checked));render()});
+   const span=document.createElement("span");span.textContent=label;row.append(input,span);section.appendChild(row);
+  });root.appendChild(section);
+ });
+ const pct=Math.round(checked.length/total*100);
+ document.getElementById("percent").textContent=pct+"%";
+ document.getElementById("bar").style.width=pct+"%";
+ document.getElementById("count").textContent=checked.length+" dari "+total+" kegiatan selesai";
+}
+function resetDay(){if(confirm("Reset checklist hari ini?")){checked=[];localStorage.removeItem(key);render()}}
+render();
+</script></body></html>
